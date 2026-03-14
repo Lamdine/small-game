@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaboom.js – Plateforme</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: sans-serif;
+      color: #fff;
+    }
+    #message {
+      max-width: 480px;
+      padding: 32px;
+      background: #2a2a4e;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    #message.hidden { display: none; }
+    #message h2 { margin-bottom: 16px; font-size: 1.25rem; }
+    #message p { margin-bottom: 12px; color: #ccc; }
+    #message code {
+      display: inline-block;
+      background: #1a1a2e;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin: 8px 0;
+      font-size: 0.9rem;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 24px;
+      background: #6495ed;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #5a85e0; }
+    #game {
+      width: 800px;
+      height: 600px;
+      max-width: 100%;
+      background: #1a1a2e;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    #game canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="message">
+    <h2>Le jeu doit être ouvert via un serveur local</h2>
+    <p>En ouvrant le fichier directement, le navigateur bloque le jeu.</p>
+    <p><strong>Solution :</strong> double-cliquez sur <code>Lancer le jeu.bat</code> dans ce dossier.</p>
+    <p>Ou dans un terminal : <code>npx serve .</code> puis ouvrez <code>http://localhost:3000</code></p>
+    <a class="btn" href="#" id="btnReload">J'ai lancé le serveur, réessayer</a>
+  </div>
+  <div id="game"></div>
+  <script>
+    (function() {
+      var message = document.getElementById("message");
+      var gameDiv = document.getElementById("game");
+      var btnReload = document.getElementById("btnReload");
+
+      btnReload.onclick = function() {
+        window.location.href = "http://localhost:3000";
+        return false;
+      };
+
+      function hideMessage() {
+        message.classList.add("hidden");
+      }
+
+      function showError(err) {
+        message.innerHTML = "<h2>Erreur</h2><p style='color:#ff6b6b'>" + (err && err.message ? err.message : "Le jeu n'a pas pu démarrer.") + "</p>";
+      }
+
+      var script = document.createElement("script");
+      script.src = "kaboom.js";
+      script.onload = function() {
+        // #region agent log
+        fetch('http://127.0.0.1:7597/ingest/4c61856a-ab12-4e38-a44f-f536877cd56f', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Debug-Session-Id': '5e1fde',
+          },
+          body: JSON.stringify({
+            sessionId: '5e1fde',
+            runId: 'pre-fix',
+            hypothesisId: 'H-load',
+            location: 'index.html:script-onload',
+            message: 'kaboom.js loaded, starting init',
+            data: {},
+            timestamp: Date.now(),
+          }),
+        }).catch(function () {});
+        // #endregion
+
+        try {
+          kaboom({
+            root: gameDiv,
+            width: 800,
+            height: 600,
+            background: [26, 26, 46],
+            scale: 1,
+          });
+
+          // #region agent log
+          fetch('http://127.0.0.1:7597/ingest/4c61856a-ab12-4e38-a44f-f536877cd56f', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Debug-Session-Id': '5e1fde',
+            },
+            body: JSON.stringify({
+              sessionId: '5e1fde',
+              runId: 'pre-fix',
+              hypothesisId: 'H-kaboom',
+              location: 'index.html:kaboom-init',
+              message: 'kaboom() called successfully',
+              data: {},
+              timestamp: Date.now(),
+            }),
+          }).catch(function () {});
+          // #endregion
+
+          var GW = 800, GH = 600, SPEED = 320, JUMP_FORCE = 520, PLATFORM_HEIGHT = 48;
+
+          scene("game", function() {
+            // #region agent log
+            fetch('http://127.0.0.1:7597/ingest/4c61856a-ab12-4e38-a44f-f536877cd56f', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Debug-Session-Id': '5e1fde',
+              },
+              body: JSON.stringify({
+                sessionId: '5e1fde',
+                runId: 'pre-fix',
+                hypothesisId: 'H-scene',
+                location: 'index.html:scene-game',
+                message: 'scene(\"game\") entered',
+                data: {},
+                timestamp: Date.now(),
+              }),
+            }).catch(function () {});
+            // #endregion
+            setGravity(1400);
+
+            add([
+              text("Fleches = bouger   Espace = sauter", { size: 24 }),
+              pos(20, 20),
+              color(255, 255, 255),
+            ]);
+
+            add([
+              rect(GW, PLATFORM_HEIGHT),
+              pos(0, GH),
+              anchor("botleft"),
+              area(),
+              body({ isStatic: true }),
+              color(100, 149, 237),
+              outline(2),
+            ]);
+
+            var player = add([
+              rect(32, 48),
+              pos(120, GH - PLATFORM_HEIGHT - 48),
+              area(),
+              body(),
+              color(255, 200, 100),
+              outline(2),
+            ]);
+
+            onKeyPress(["space", "up"], function() {
+              if (player.isGrounded()) player.jump(JUMP_FORCE);
+            });
+
+            onUpdate(function() {
+              if (isKeyDown("left")) {
+                player.move(-SPEED, 0);
+              } else if (isKeyDown("right")) {
+                player.move(SPEED, 0);
+              }
+            });
+          });
+
+          go("game");
+          hideMessage();
+        } catch (e) {
+          // #region agent log
+          fetch('http://127.0.0.1:7597/ingest/4c61856a-ab12-4e38-a44f-f536877cd56f', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Debug-Session-Id': '5e1fde',
+            },
+            body: JSON.stringify({
+              sessionId: '5e1fde',
+              runId: 'pre-fix',
+              hypothesisId: 'H-error',
+              location: 'index.html:try-catch',
+              message: 'error during kaboom init or scene',
+              data: { message: String(e && e.message || e) },
+              timestamp: Date.now(),
+            }),
+          }).catch(function () {});
+          // #endregion
+
+          showError(e);
+        }
+      };
+      script.onerror = function() {
+        showError(new Error("kaboom.js introuvable. Assurez-vous d'ouvrir la page via un serveur local (Lancer le jeu.bat)."));
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

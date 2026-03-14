@@ -1,0 +1,4 @@
+Create a minimal Kaboom.js project 
+scaffold with HTML, CSS, and JS 
+that shows a player sprite standing
+on a platform jump and go left and right. 
